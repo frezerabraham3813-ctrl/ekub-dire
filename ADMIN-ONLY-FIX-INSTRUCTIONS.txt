@@ -1,0 +1,22 @@
+MOTI EKUB — ADMIN-ONLY MEMBER REGISTRATION FIX
+
+Included changes
+- Frontend blocks member registration unless the signed-in profile role is admin.
+- Admin members are labelled “Admin” (not “Collector”) in the member list.
+- Role action labels now say Make admin / Remove admin role.
+- Adds Supabase Edge Function source at supabase/functions/admin-create-member/index.ts.
+- The function verifies the caller JWT and checks profiles.role = admin and profiles.active = true before creating a member.
+- New member profile uses the visible project schema: profiles(id, name, role, active).
+
+IMPORTANT DEPLOYMENT
+1. Back up your current project folder and Supabase database before deployment.
+2. Replace your project files with these updated frontend files and deploy the frontend to Vercel.
+3. In Supabase Edge Functions, open the EXISTING function whose deployed endpoint ends in /admin-create-member (not the duplicate endpoint ending in /smart-task). Replace its index.ts with this file and deploy it under the name admin-create-member.
+4. Do not create a new function named swift-processor or hyper-action.
+5. Confirm the function has the standard Supabase secrets SUPABASE_URL, SUPABASE_ANON_KEY, and SUPABASE_SERVICE_ROLE_KEY. Supabase normally provides these to Edge Functions. Never put the service-role key in frontend files.
+6. Test using the existing Frezer Abraham account, whose profiles row should remain role=admin and active=true.
+
+No database migration or SQL is included. Existing payments and member rows are not intentionally modified.
+
+NOTE
+This package was prepared from the ZIP supplied in this chat. It has not been deployed to your Supabase/Vercel projects or tested against your live database. The function assumes the profile columns shown in your screenshot (id, name, role, active).
