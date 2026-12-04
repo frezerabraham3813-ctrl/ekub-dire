@@ -1,0 +1,71 @@
+:root {
+  --bg: #faf6ee; --card: #fff; --tx: #2a2118;
+  --mu: #7a6b58; --ac: #b4501e; --bd: #e6dccb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1c1712; --card: #2a231b; --tx: #f3ebdd;
+    --mu: #b5a590; --ac: #e8814a; --bd: #443a2d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--tx); line-height: 1.5;
+  font-family: "Noto Sans Ethiopic", "Nyala", system-ui, sans-serif;
+}
+.w { max-width: 760px; margin: 0 auto; padding: 14px; }
+.card {
+  background: var(--card); border: 1px solid var(--bd);
+  border-radius: 14px; padding: 14px; margin-bottom: 14px;
+}
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 10px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+
+input, textarea {
+  width: 100%; padding: 10px; margin-bottom: 8px; font: inherit;
+  border: 1px solid var(--bd); border-radius: 8px;
+  background: var(--bg); color: var(--tx);
+}
+button {
+  background: var(--ac); color: #fff; border: 0; border-radius: 8px;
+  padding: 8px 13px; margin: 0 6px 6px 0; font: inherit; cursor: pointer;
+}
+button.g { background: transparent; color: var(--mu); border: 1px solid var(--bd); }
+
+ul { list-style: none; padding: 0; margin: 8px 0 0; }
+li {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--bd);
+}
+small, .mu { color: var(--mu); font-size: 13px; }
+.mu { text-align: center; }
+.won { color: var(--ac); font-weight: 700; }
+.hide { display: none; }
+.pay { border-bottom: 1px solid var(--bd); padding: 8px 0; }
+
+/* Announcements banner */
+#news { background: var(--ac); color: #fff; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+
+/* Wheel */
+#wheelBox { position: relative; width: min(88vw, 380px); margin: 8px auto; }
+#wheel { width: 100%; display: block; border-radius: 50%; touch-action: manipulation; }
+#ptr {
+  position: absolute; top: -6px; left: 50%; transform: translateX(-50%); z-index: 2;
+  width: 0; height: 0; border-top: 30px solid var(--tx);
+  border-left: 14px solid transparent; border-right: 14px solid transparent;
+}
+#res { text-align: center; font-size: 24px; font-weight: 700; color: var(--ac); min-height: 36px; }
+
+/* Pop-up message */
+#toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+  background: var(--tx); color: var(--bg); padding: 10px 16px;
+  border-radius: 10px; display: none; z-index: 9; max-width: 90vw;
+}
+
+:root[data-theme="light"] { --bg:#faf6ee; --card:#fff; --tx:#2a2118; --mu:#7a6b58; --ac:#b4501e; --bd:#e6dccb; }
+:root[data-theme="dark"] { --bg:#1c1712; --card:#2a231b; --tx:#f3ebdd; --mu:#b5a590; --ac:#e8814a; --bd:#443a2d; }
+.newsItem { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:3px 0; }
+#news small { color:#fff; opacity:.8; }
+.newsDel { background:rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.45); padding:3px 8px; font-size:12px; }
