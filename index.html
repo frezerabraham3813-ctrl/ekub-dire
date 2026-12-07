@@ -31,8 +31,24 @@
       </div>
     </div>
 
+    <div class="dashboard" id="dashboardStats">
+      <div class="statCard"><span>👥</span><small data-i="members"></small><strong id="statMembers">0</strong></div>
+      <div class="statCard"><span>💳</span><small data-i="paymentCount"></small><strong id="statPayments">0</strong></div>
+      <div class="statCard"><span>💰</span><small data-i="totalPaid"></small><strong id="statTotal">0</strong></div>
+      <div class="statCard"><span>🟢</span><small data-i="online"></small><strong id="statOnline">0</strong></div>
+    </div>
     <div id="news" class="hide"></div>
 
+    <!-- Horizontal tabs -->
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="draw" onclick="showTab('draw')" data-i="tabDraw"></button>
+      <button class="tab" data-tab="pay" onclick="showTab('pay')" data-i="tabPay"></button>
+      <button class="tab" data-tab="members" onclick="showTab('members')" data-i="tabMembers"></button>
+      <button class="tab" data-tab="messages" onclick="showTab('messages')" data-i="tabMessages"></button>
+      <button class="tab hide" id="tabAdminBtn" data-tab="admin" onclick="showTab('admin')" data-i="tabAdmin"></button>
+    </nav>
+
+    <section class="pane" id="pane-draw">
     <div class="card">
       <h2><span data-i="round"></span> <span id="rd">1</span></h2>
       <div id="wheelBox"><div id="ptr"></div><canvas id="wheel" width="760" height="760"></canvas></div>
@@ -41,7 +57,9 @@
     </div>
 
     <div class="card"><h2 data-i="winners"></h2><ul id="wins"></ul></div>
+    </section>
 
+    <section class="pane" id="pane-pay">
     <div class="card">
       <h2 data-i="mypay"></h2>
       <input id="pm" type="month">
@@ -50,9 +68,18 @@
       <button onclick="submitPayment()" data-i="submit"></button>
       <div id="mine"></div>
     </div>
+    </section>
+
+    <section class="pane" id="pane-messages">
+      <div class="card"><h2 data-i="tabMessages"></h2>
+        <textarea id="messageText" rows="3" data-ph="messagePlaceholder"></textarea>
+        <button onclick="sendMessage()" data-i="sendMessage"></button>
+        <div id="messageList" class="messageList"></div>
+      </div>
+    </section>
 
     <!-- Admin only -->
-    <div id="adm" class="hide">
+    <section class="pane hide" id="adm">
       <div class="card">
         <h2 data-i="account"></h2>
         <p><b data-i="username"></b>: <span id="adminUsername"></span></p>
@@ -66,8 +93,9 @@
       </div>
       <div class="card">
         <h2 data-i="manage"></h2>
+        <label data-i="roundNumber"></label>
+        <div class="roundControls"><input id="roundEdit" type="number" min="1"><button onclick="saveRound()" data-i="saveRound"></button><button class="g" onclick="startNewRound()" data-i="newround"></button></div>
         <input id="ct" type="number" min="0" data-ph="contrib" onchange="saveContribution()">
-        <button class="g" onclick="startNewRound()" data-i="newround"></button>
         <hr style="border:0;border-top:1px solid var(--bd);margin:10px 0">
         <h3 data-i="registerMember"></h3>
         <input id="nm" data-ph="name">
@@ -75,19 +103,22 @@
         <input id="npw" type="password" minlength="6" autocomplete="new-password" data-ph="newMemberPassword">
         <button onclick="addMember()" data-i="addmember"></button>
       </div>
-      <div class="card"><h2 data-i="allpay"></h2><div id="allpay"></div></div>
+      <div class="card"><div class="sectionHead"><h2 data-i="allpay"></h2><button onclick="exportExcel()" data-i="exportExcel">⬇ Excel</button></div><div id="allpay"></div></div>
       <div class="card"><h2 data-i="online"></h2><ul id="onl"></ul></div>
-    </div>
+    </section>
 
+    <section class="pane" id="pane-members">
     <div class="card">
       <h2><span data-i="members"></span> (<span id="cnt">0</span>)</h2>
       <ul id="ml"></ul>
     </div>
+    </section>
   </div>
 </div>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <!-- Order matters: each file uses the ones above it -->
 <script src="config.js"></script>
 <script src="i18n.js"></script>

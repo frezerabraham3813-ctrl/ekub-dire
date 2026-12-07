@@ -9,6 +9,7 @@ var state = {
   draws: [],                                 // draws of the current round
   pays: [],                                  // payments this user may see
   news: [],                                  // latest announcements
+  messages: [],                              // shared member messages
   online: {},                                // Realtime presence state
   animating: false,                          // true while the wheel is spinning
   presenceChannel: null
@@ -69,4 +70,21 @@ function applyTheme() {
 function toggleTheme() {
   var next = (localStorage.getItem("eqTheme") || "light") === "dark" ? "light" : "dark";
   localStorage.setItem("eqTheme", next); applyTheme();
+}
+
+// ---------- Tabs ----------
+function showTab(name) {
+  if (name === "admin" && !(state.me && state.me.admin)) name = "draw";
+  try { sessionStorage.setItem("eqTab", name); } catch (e) {}
+  document.querySelectorAll(".pane").forEach(function (p) {
+    p.classList.toggle("on", p.id === "pane-" + name || (name === "admin" && p.id === "adm"));
+  });
+  document.querySelectorAll("button.tab").forEach(function (b) {
+    b.classList.toggle("on", b.getAttribute("data-tab") === name);
+  });
+}
+function currentTab() {
+  var n = "draw";
+  try { n = sessionStorage.getItem("eqTab") || "draw"; } catch (e) {}
+  return n;
 }

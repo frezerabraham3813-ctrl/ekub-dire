@@ -9,6 +9,7 @@ function listenToChanges() {
         function (p) { if (!state.me.admin) toast("📢 " + p.new.body); loadAll(); })
     .on("postgres_changes", { event: "DELETE", schema: "public", table: "announcements" }, loadAll)
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "draws" }, loadAll)
+    .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, loadAll)
@@ -49,7 +50,7 @@ async function boot() {
   }
 
   var profile = await sb.from("profiles").select("*").eq("id", session.data.session.user.id).single();
-  if (!profile.data) {
+  if (!profile.data || profile.data.active === false) {
     await sb.auth.signOut();
     $("auth").classList.remove("hide");
     return;
