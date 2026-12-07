@@ -4,6 +4,7 @@ function renderHeader() {
   $("who").textContent = state.me.name;
   $("rd").textContent = state.cfg.round;
   $("cnt").textContent = state.members.length;
+  $("tabAdminBtn").classList.toggle("hide", !state.me.admin);
   $("adm").classList.toggle("hide", !state.me.admin);
   $("hint").textContent = state.me.admin ? t("hintA") : t("hintU");
 }
@@ -109,4 +110,5 @@ function render() {
   renderWheel();
   renderMyPayments();
   renderAdmin();
+  showTab(currentTab());
 }

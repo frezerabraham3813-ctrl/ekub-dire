@@ -5,6 +5,9 @@ async function login() {
   var loginValue = $("ae").value.trim();
   var password = $("ap").value;
   var email;
+  $("ae2").textContent = "";
+  if (!loginValue) { $("ae2").textContent = "Enter your email address"; return; }
+  if (!password) { $("ae2").textContent = "Enter your password"; return; }
 
   // Existing administrator accounts use their real Gmail address.
   if (loginValue.indexOf("@") !== -1) {
@@ -35,8 +38,13 @@ async function login() {
     }
   }
 
-  if (r.error) $("ae2").textContent = "Invalid login credentials";
-  else location.reload();
+  if (r.error) {
+    console.error("Supabase sign-in failed:", r.error);
+    // Show the actual Supabase message so the account/password issue can be diagnosed.
+    $("ae2").textContent = r.error.message || "Sign-in failed. Check your email and password.";
+  } else {
+    location.reload();
+  }
 }
 
 async function logout() {

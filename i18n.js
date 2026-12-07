@@ -1,6 +1,7 @@
 // All visible text lives here. To change a word or add a language, edit only this file.
 var T = {
   am: {
+    tabDraw: "እጣ", tabPay: "ክፍያ", tabMembers: "አባላት", tabAdmin: "አስተዳደር",
     title: "እቁብ", account: "የAdmin መለያ", username: "Username", changePassword: "Password ቀይር", delete: "አጥፋ", deleteAsk: "ይህን ማስታወቂያ ማጥፋት ይፈልጋሉ?", deleted: "ማስታወቂያው ጠፍቷል", sent: "መልዕክቱ ተልኳል", member: "አባል", name: "ሙሉ ስም", username: "Username", newUsername: "የአባሉ Username", newMemberPassword: "የአባሉ Password (ቢያንስ 6)", registerMember: "አባል መመዝገብ", badusername: "Username 3-30 ፊደል/ቁጥር መሆን አለበት", email: "ኢሜይል", password: "ሚስጥር ቃል",
     login: "ግባ", signup: "ተመዝገብ", logout: "ውጣ",
     round: "ዙር", winners: "አሸናፊዎች", members: "አባላት",
@@ -16,6 +17,7 @@ var T = {
     fail: "አልተቻለም", saved: "ተልኳል", onlyA: "እጣውን አስተዳዳሪው ብቻ ያወጣል", ask: "ይረጋገጥ?", phone: "ስልክ ቁጥር (ወይም ኢሜይል)", mphone: "የአባል ስልክ ቁጥር (09...)", addmember: "+ አባል ጨምር", added: "ተጨምሯል", collector: "ሰብሳቢ", adminLabel: "Admin", makeadmin: "Admin አድርግ", removeadmin: "Adminነት አውርድ", badphone: "ስልክ ቁጥር ትክክል አይደለም", noconfirm: "ምዝገባው ተቀብሏል፤ ግን Supabase ውስጥ Confirm email መጥፋት አለበት", resetpw: "ሚስጥር ቃል", newpw: "አዲስ ሚስጥር ቃል (ቢያንስ 6)", pwdone: "ተቀይሯል"
   },
   en: {
+    tabDraw: "Draw", tabPay: "Payments", tabMembers: "Members", tabAdmin: "Admin",
     title: "Equb", account: "Admin account", username: "Username", changePassword: "Change password", delete: "Delete", deleteAsk: "Delete this announcement?", deleted: "Announcement deleted", sent: "Message sent", member: "Member", name: "Full name", username: "Username", newUsername: "Member username", newMemberPassword: "Member password (min 6)", registerMember: "Register a member", badusername: "Username must be 3-30 letters, numbers, dots, underscores or hyphens", email: "Email", password: "Password",
     login: "Log in", signup: "Sign up", logout: "Log out",
     round: "Round", winners: "Winners", members: "Members",
