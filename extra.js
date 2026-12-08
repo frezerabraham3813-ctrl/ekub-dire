@@ -1,6 +1,6 @@
 // Notifications, unread count, hiding seen messages, show/change password.
-Object.assign(T.am, { notifyOn: "🔔 Notification አብራ", notifyOk: "Notification በርቷል", notifyNo: "Notification አልተፈቀደም", newMsg: "አዲስ መልዕክት", hideMine: "✕ ከእኔ አጥፋ", myPassword: "Password ቀይር", repeatPw: "Password ድገም", pwMismatch: "Password አይመሳሰልም" });
-Object.assign(T.en, { notifyOn: "🔔 Turn on notifications", notifyOk: "Notifications are on", notifyNo: "Notifications not allowed", newMsg: "New message", hideMine: "✕ Remove for me", myPassword: "Change password", repeatPw: "Repeat password", pwMismatch: "Passwords do not match" });
+Object.assign(T.am, { confirmWinDelete: "ይህ አሸናፊ ይጥፋ?", notifyOn: "🔔 Notification አብራ", notifyOk: "Notification በርቷል", notifyNo: "Notification አልተፈቀደም", newMsg: "አዲስ መልዕክት", hideMine: "✕ ከእኔ አጥፋ", myPassword: "Password ቀይር", repeatPw: "Password ድገም", pwMismatch: "Password አይመሳሰልም" });
+Object.assign(T.en, { confirmWinDelete: "Delete this winner?", notifyOn: "🔔 Turn on notifications", notifyOk: "Notifications are on", notifyNo: "Notifications not allowed", newMsg: "New message", hideMine: "✕ Remove for me", myPassword: "Change password", repeatPw: "Repeat password", pwMismatch: "Passwords do not match" });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 

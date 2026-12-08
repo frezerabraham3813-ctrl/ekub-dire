@@ -11,6 +11,7 @@ function listenToChanges() {
         function (p) { if (!state.me.admin) notify("📢 " + t("title"), p.new.body); loadAll(); })
     .on("postgres_changes", { event: "DELETE", schema: "public", table: "announcements" }, loadAll)
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "draws" }, loadAll)
+    .on("postgres_changes", { event: "DELETE", schema: "public", table: "draws" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, loadAll)
