@@ -1,0 +1,12 @@
+.card{box-shadow:0 8px 24px -18px #0006}
+.pane.on{animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+button{transition:transform .15s,filter .15s;min-height:38px}
+button:active{transform:scale(.95)}button:hover{filter:brightness(1.08)}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;background:var(--bd);vertical-align:middle}
+li.mrow{display:block}.months{display:flex;gap:6px;overflow-x:auto;margin:6px 0}
+.mon{display:grid;text-align:center;border:1px solid var(--bd);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.note{display:flex;justify-content:space-between;gap:8px;margin:6px 0}
+#badge{margin-left:4px;font-weight:700}
+body.sub #adm>.card:not(:has(#nm)),body.sub .roundControls,body.sub #ct,body.sub label[data-i=roundNumber],body.sub .newsDel,body.sub .message button{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

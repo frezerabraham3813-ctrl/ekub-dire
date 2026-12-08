@@ -1,181 +1,24 @@
-// Everything that talks to Supabase (auth, reads, writes). No HTML here.
-
-// ---------- Auth ----------
-async function login() {
-  var loginValue = $("ae").value.trim();
-  var password = $("ap").value;
-  var email;
-
-  // Existing administrator accounts use their real Gmail address.
-  if (loginValue.indexOf("@") !== -1) {
-    email = loginValue.toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      $("ae2").textContent = "Enter a valid email address or username";
-      return;
-    }
-  } else {
-    var username = loginValue.toLowerCase();
-    if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
-      $("ae2").textContent = t("badusername");
-      return;
-    }
-    email = username + "@username.equb.app";
-  }
-
-  var r = await sb.auth.signInWithPassword({ email: email, password: password });
-
-  // Backward compatibility for accounts originally registered with an Ethiopian phone number.
-  if (r.error && loginValue.indexOf("@") === -1) {
-    var normalizedPhone = normPhone(loginValue);
-    if (normalizedPhone) {
-      r = await sb.auth.signInWithPassword({
-        email: normalizedPhone.replace("+", "") + "@phone.equb.app",
-        password: password
-      });
-    }
-  }
-
-  if (r.error) $("ae2").textContent = "Invalid login credentials";
-  else location.reload();
-}
-
-async function logout() {
-  await sb.auth.signOut();
-  location.reload();
-}
-
-// ---------- Reading ----------
-async function loadAll() {
-  var s = await sb.from("settings").select("*").eq("id", 1).single();
-  if (s.data) state.cfg = s.data;
-
-  var r = await Promise.all([
-    sb.from("profiles").select("*").eq("active", true).order("name"),
-    sb.from("draws").select("*").eq("round", state.cfg.round).order("created_at"),
-    sb.from("payments").select("*").order("created_at", { ascending: false }),
-    sb.from("announcements").select("*").order("created_at", { ascending: false }).limit(3)
-  ]);
-  state.members = r[0].data || [];
-  state.draws   = r[1].data || [];
-  state.pays    = r[2].data || [];
-  state.news    = r[3].data || [];
-
-  // Phone numbers are visible to collectors only
-  state.phones = {};
-  if (state.me && state.me.admin) {
-    var ph = await sb.from("member_phones").select("*");
-    (ph.data || []).forEach(function (p) { state.phones[p.profile_id] = p.phone; });
-  }
-  render();
-}
-
-// ---------- Admin actions ----------
-async function spin() {
-  if (state.animating) return;
-  if (!state.me.admin) { $("res").textContent = t("onlyA"); return; }
-  var r = await sb.rpc("do_draw");           // winner is chosen on the server
-  if (r.error) toast(r.error.message);
-}
-
-async function sendNews() {
-  var text = $("bc").value.trim();
-  if (!text) return;
-  var r = await sb.from("announcements").insert({ body: text });
-  if (r.error) toast(r.error.message || t("fail"));
-  else { $("bc").value = ""; toast(t("sent")); loadAll(); }
-}
-
-async function deleteAnnouncement(id) {
-  if (!state.me.admin || !confirm(t("deleteAsk"))) return;
-  var r = await sb.from("announcements").delete().eq("id", id);
-  if (r.error) toast(r.error.message || t("fail"));
-  else { toast(t("deleted")); loadAll(); }
-}
-
-async function changeAdminPassword() {
-  var pw = $("adminNewPassword").value;
-  if (pw.length < 6) { toast(t("newpw")); return; }
-  var r = await sb.auth.updateUser({ password: pw });
-  if (r.error) toast(r.error.message);
-  else { $("adminNewPassword").value = ""; toast(t("pwdone")); }
-}
-
-async function saveContribution() {
-  await sb.from("settings").update({ contribution: Number($("ct").value) || 0 }).eq("id", 1);
-}
-
-async function startNewRound() {
-  if (confirm(t("ask"))) {
-    await sb.from("settings").update({ round: state.cfg.round + 1 }).eq("id", 1);
-  }
-}
-
-async function removeMember(id) {
-  if (confirm(t("ask"))) await sb.from("profiles").update({ active: false }).eq("id", id);
-}
-
-async function editWinAmount(drawId, current) {
-  var v = prompt(t("edit"), current);
-  if (v !== null) await sb.from("draws").update({ amount: Number(v) || 0 }).eq("id", drawId);
-}
-
-async function setPaymentConfirmed(id, value) {
-  await sb.from("payments").update({ confirmed: value }).eq("id", id);
-}
-
-// ---------- Member actions ----------
-async function submitPayment() {
-  var month = $("pm").value;
-  var amount = Number($("pa").value);
-  var file = $("pf").files[0];
-  if (!month || !amount) return;
-
-  var path = null;
-  if (file) {
-    path = state.me.id + "/" + Date.now() + "-" + file.name.replace(/[^\w.\-]/g, "_");
-    var up = await sb.storage.from("receipts").upload(path, file);
-    if (up.error) { toast(t("fail")); return; }
-  }
-  var r = await sb.from("payments").insert({ month: month, amount: amount, receipt_path: path });
-  if (r.error) { toast(t("fail")); return; }
-  toast(t("saved"));
-  $("pa").value = "";
-  $("pf").value = "";
-}
-
-async function openReceipt(path) {
-  var r = await sb.storage.from("receipts").createSignedUrl(path, 3600);
-  if (r.data) window.open(r.data.signedUrl, "_blank");
-}
-
-// ---------- Collector actions: members and other collectors ----------
-async function addMember() {
-  if (!state.me || !state.me.admin) { toast("Only an admin can register members"); return; }
-  var name = $("nm").value.trim();
-  var username = $("nu").value.trim().toLowerCase();
-  var password = $("npw").value;
-  if (!name) { toast(t("name")); return; }
-  if (!/^[a-z0-9._-]{3,30}$/.test(username)) { toast(t("badusername")); return; }
-  if (password.length < 6) { toast(t("newpw")); return; }
-  var r = await sb.functions.invoke("admin-create-member", { body: { name: name, username: username, password: password } });
-  if (r.error || (r.data && r.data.error)) {
-    var msg = (r.data && r.data.error) || (r.error && r.error.message) || t("fail");
-    toast(msg); return;
-  }
-  $("nm").value = ""; $("nu").value = ""; $("npw").value = "";
-  toast(t("added")); loadAll();
-}
-
-async function setRole(id, role) {
-  if (!confirm(t("ask"))) return;
-  var r = await sb.rpc("admin_set_role", { p_id: id, p_role: role });
-  if (r.error) toast(r.error.message);
-  else loadAll();
-}
-
-async function resetPassword(id) {
-  var pw = prompt(t("newpw"));
-  if (!pw) return;
-  var r = await sb.rpc("admin_reset_password", { p_id: id, p_password: pw });
-  toast(r.error ? r.error.message : t("pwdone"));
-}
+// Supabase access layer.
+async function login(){var v=$("ae").value.trim(),pw=$("ap").value,email;$("ae2").textContent="";if(!v||!pw){$("ae2").textContent="Enter username/email and password";return;}if(v.includes("@"))email=v.toLowerCase();else{var u=v.toLowerCase();if(!/^[a-z0-9._-]{3,30}$/.test(u)){$("ae2").textContent=t("badusername");return;}email=u+"@username.equb.app";}var r=await sb.auth.signInWithPassword({email,password:pw});if(r.error&&!v.includes("@")){var p=normPhone(v);if(p)r=await sb.auth.signInWithPassword({email:p.replace("+","")+"@phone.equb.app",password:pw});}if(r.error)$("ae2").textContent=r.error.message;else location.reload();}
+async function logout(){await sb.auth.signOut();location.reload();}
+async function loadAll(){var s=await sb.from("settings").select("*").eq("id",1).single();if(s.data)state.cfg=s.data;var r=await Promise.all([sb.from("profiles").select("*").eq("active",true).order("name"),sb.from("draws").select("*").eq("round",state.cfg.round).order("created_at"),sb.from("payments").select("*").order("created_at",{ascending:false}),sb.from("announcements").select("*").order("created_at",{ascending:false}).limit(3),sb.from("messages").select("*").order("created_at",{ascending:true}).limit(250)]);state.members=r[0].data||[];state.draws=r[1].data||[];state.pays=r[2].data||[];state.news=r[3].data||[];state.messages=r[4].data||[];state.phones={};if(state.me&&state.me.admin){var ph=await sb.from("member_phones").select("*");(ph.data||[]).forEach(p=>state.phones[p.profile_id]=p.phone);}render();}
+async function spin(){if(state.animating)return;if(!state.me.admin){$("res").textContent=t("onlyA");return;}var r=await sb.rpc("do_draw");if(r.error)toast(r.error.message);}
+async function sendNews(){var body=$("bc").value.trim();if(!body)return;var r=await sb.from("announcements").insert({body});if(r.error)toast(r.error.message);else{$("bc").value="";toast(t("sent"));loadAll();}}
+async function deleteAnnouncement(id){if(!state.me.admin||!confirm(t("deleteAsk")))return;var r=await sb.from("announcements").delete().eq("id",id);if(r.error)toast(r.error.message);else loadAll();}
+async function changeAdminPassword(){var pw=$("adminNewPassword").value;if(pw.length<6){toast(t("newpw"));return;}var r=await sb.auth.updateUser({password:pw});if(r.error)toast(r.error.message);else{$("adminNewPassword").value="";toast(t("pwdone"));}}
+async function saveContribution(){if(!state.me.admin)return;var r=await sb.from("settings").update({contribution:Number($("ct").value)||0}).eq("id",1);toast(r.error?r.error.message:t("saved"));}
+async function saveRound(){if(!state.me.admin)return;var n=Math.floor(Number($("roundEdit").value));if(!n||n<1){toast(t("invalidRound"));return;}var r=await sb.from("settings").update({round:n}).eq("id",1);if(r.error)toast(r.error.message);else{toast(t("roundSaved"));await loadAll();}}
+async function startNewRound(){if(!state.me.admin||!confirm(t("ask")))return;$("roundEdit").value=Number(state.cfg.round)+1;await saveRound();}
+async function removeMember(id){if(!state.me.admin||!confirm(t("ask")))return;var r=await sb.from("profiles").update({active:false}).eq("id",id);if(r.error)toast(r.error.message);else loadAll();}
+async function editWinAmount(id,current){if(!state.me.admin)return;var v=prompt(t("edit"),current);if(v===null||v.trim()==="")return;var r=await sb.from("draws").update({amount:Number(v)||0}).eq("id",id);if(r.error)toast(r.error.message);else loadAll();}
+async function setPaymentConfirmed(id,value){if(!state.me.admin)return;var r=await sb.from("payments").update({confirmed:value}).eq("id",id);if(r.error)toast(r.error.message);else loadAll();}
+async function editPayment(id,month,amount){if(!state.me.admin)return;var m=prompt(t("month"),month);if(m===null)return;var a=prompt(t("amount"),amount);if(a===null)return;if(!/^\d{4}-\d{2}$/.test(m)||a.trim()===""||Number(a)<0){toast(t("invalidPayment"));return;}var r=await sb.from("payments").update({month:m,amount:Number(a)}).eq("id",id);if(r.error)toast(r.error.message);else{toast(t("updated"));loadAll();}}
+async function deletePayment(id,path){if(!state.me.admin||!confirm(t("deletePaymentAsk")))return;var r=await sb.from("payments").delete().eq("id",id);if(r.error){toast(r.error.message);return;}if(path){var x=await sb.storage.from("receipts").remove([path]);if(x.error)toast(t("paymentDeletedReceiptRemain"));}toast(t("deleted"));loadAll();}
+async function submitPayment(){var month=$("pm").value,amount=Number($("pa").value),file=$("pf").files[0];if(!month||!amount||amount<=0)return;var path=null;if(file){path=state.me.id+"/"+Date.now()+"-"+file.name.replace(/[^\w.\-]/g,"_");var up=await sb.storage.from("receipts").upload(path,file);if(up.error){toast(up.error.message);return;}}var r=await sb.from("payments").insert({month,amount,receipt_path:path});if(r.error){if(path)await sb.storage.from("receipts").remove([path]);toast(r.error.message);return;}toast(t("saved"));$("pa").value="";$("pf").value="";loadAll();}
+async function openReceipt(path){var r=await sb.storage.from("receipts").createSignedUrl(path,3600);if(r.error)toast(r.error.message);else if(r.data)window.open(r.data.signedUrl,"_blank");}
+async function addMember(){if(!state.me||!state.me.admin){toast("Only an admin can register members");return;}var name=$("nm").value.trim(),username=$("nu").value.trim().toLowerCase(),password=$("npw").value;if(!name){toast(t("name"));return;}if(!/^[a-z0-9._-]{3,30}$/.test(username)){toast(t("badusername"));return;}if(password.length<6){toast(t("newpw"));return;}var r=await sb.functions.invoke("admin-create-member",{body:{name,username,password}});if(r.error||(r.data&&r.data.error)){toast((r.data&&r.data.error)||(r.error&&r.error.message)||t("fail"));return;}$("nm").value="";$("nu").value="";$("npw").value="";toast(t("added"));loadAll();}
+async function setRole(id,role){if(!state.me.admin||!confirm(t("ask")))return;var r=await sb.rpc("admin_set_role",{p_id:id,p_role:role});if(r.error)toast(r.error.message);else loadAll();}
+async function resetPassword(id){if(!state.me.admin)return;var pw=prompt(t("newpw"));if(!pw)return;var r=await sb.rpc("admin_reset_password",{p_id:id,p_password:pw});toast(r.error?r.error.message:t("pwdone"));}
+async function sendMessage(){var body=$("messageText").value.trim();if(!body)return;var r=await sb.from("messages").insert({body});if(r.error)toast(r.error.message);else{$("messageText").value="";loadAll();}}
+async function deleteMessage(id){if(!state.me.admin||!confirm(t("deleteMessageAsk")))return;var r=await sb.from("messages").delete().eq("id",id);if(r.error)toast(r.error.message);else loadAll();}
+function exportExcel(){if(!state.me.admin)return;if(typeof XLSX==="undefined"){toast("Excel library failed to load");return;}var pay=state.pays.map(p=>{var m=state.members.find(x=>x.id===p.user_id);return{Member:m?m.name:p.user_id,Month:p.month,Amount_ETB:Number(p.amount),Confirmed:p.confirmed?"Yes":"No",Receipt:p.receipt_path||"",Submitted:p.created_at};});var members=state.members.map(m=>({Name:m.name,Role:m.role,Active:m.active}));var draws=state.draws.map(d=>({Round:d.round,Winner:d.names&&d.names[d.winner_index],Amount_ETB:Number(d.amount),Date:d.created_at}));var msgs=state.messages.map(m=>({Sender:m.sender_name,Message:m.body,Date:m.created_at}));var wb=XLSX.utils.book_new();[["Payments",pay],["Members",members],["Current_Round_Draws",draws],["Messages",msgs]].forEach(x=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(x[1]),x[0]));XLSX.writeFile(wb,"Equb_Report_Round_"+state.cfg.round+".xlsx");}
