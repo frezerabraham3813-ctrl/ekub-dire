@@ -3,10 +3,12 @@
 function listenToChanges() {
   // Database changes: everyone gets them live
   sb.channel("db")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" },
+        function (p) { if (p.new.sender_name !== state.me.name) notify(t("newMsg"), (p.new.sender_name || "") + " - " + p.new.body); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "draws" },
         function (p) { playDraw(p.new); })
     .on("postgres_changes", { event: "INSERT", schema: "public", table: "announcements" },
-        function (p) { if (!state.me.admin) toast("📢 " + p.new.body); loadAll(); })
+        function (p) { if (!state.me.admin) notify("📢 " + t("title"), p.new.body); loadAll(); })
     .on("postgres_changes", { event: "DELETE", schema: "public", table: "announcements" }, loadAll)
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "draws" }, loadAll)
     .on("postgres_changes", { event: "*", schema: "public", table: "messages" }, loadAll)

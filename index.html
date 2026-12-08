@@ -25,6 +25,7 @@
       <h1>🎯 <span data-i="title"></span></h1>
       <div>
         <span id="who" class="mu"></span>
+        <button class="g" onclick="enableNotifications()" data-i="notifyOn"></button>
         <button class="g" onclick="toggleTheme()" id="themeBtn">🌙</button>
         <button class="g" onclick="toggleLang()">EN / አማ</button>
         <button class="g" onclick="logout()" data-i="logout"></button>
@@ -109,6 +110,12 @@
 
     <section class="pane" id="pane-members">
     <div class="card">
+      <h2 data-i="myPassword"></h2>
+      <input id="myPw1" type="password" autocomplete="new-password" data-ph="newpw">
+      <input id="myPw2" type="password" autocomplete="new-password" data-ph="repeatPw">
+      <button onclick="changeMyPassword()" data-i="myPassword"></button>
+    </div>
+    <div class="card">
       <h2><span data-i="members"></span> (<span id="cnt">0</span>)</h2>
       <ul id="ml"></ul>
     </div>
@@ -126,6 +133,7 @@
 <script src="api.js"></script>
 <script src="wheel.js"></script>
 <script src="render.js"></script>
+<script src="extra.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
